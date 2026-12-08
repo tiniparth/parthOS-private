@@ -2,11 +2,11 @@
    whether today's session got logged. Sent ~9pm IST by the evening cron. */
 import { loadContext } from "./memory";
 import { getPlan, sessionFor, isTrainingDay, ranOn, addDaysISO } from "./training";
+import { strengthEvening } from "./strength";
 
 export async function buildEvening(): Promise<string | null> {
   const ctx = await loadContext();
   const plan = await getPlan();
-  if (!plan) return null;
 
   const today = sessionFor(plan, ctx.today);
   const tom = sessionFor(plan, addDaysISO(ctx.today, 1));
@@ -31,7 +31,7 @@ export async function buildEvening(): Promise<string | null> {
     }
   }
 
-  // Nothing worth pinging about.
-  if (lines.length <= 1) return null;
+  // Strength reminder goes out every evening, with or without a running plan.
+  lines.push(strengthEvening(ctx.habitLogs, ctx.today));
   return lines.join("\n");
 }

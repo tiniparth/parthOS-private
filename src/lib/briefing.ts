@@ -6,6 +6,7 @@ import { isGmailConnected, triageInbox } from "./gmail";
 import { googleConnected } from "./google";
 import { listUpcoming } from "./calendar";
 import { getPlan, sessionFor, isTrainingDay, ranOn, addDaysISO, describeSession } from "./training";
+import { strengthMorning } from "./strength";
 
 const TRACKED_HABITS = ["running", "reading", "yoga", "journalling"];
 
@@ -90,7 +91,8 @@ Structure (5–8 short scannable lines, light emoji, no markdown headers, no ram
 6. Optional one-liner: a slipping non-running habit, headline goal progress, or spend — only if notable.
 Be direct and energizing — this should make his day easier, not just list data.`;
     const out = await generateJSON(sys, [{ text: data }], schema, ctx.model);
-    if (out?.briefing) return String(out.briefing);
+    // The strength reminder is appended as-is so it is always there, whatever the brain writes.
+    if (out?.briefing) return `${String(out.briefing).trimEnd()}\n${strengthMorning(todaySession?.session)}`;
   } catch (e) {
     console.error("briefing brain failed, using plain format:", e);
   }
@@ -103,6 +105,7 @@ Be direct and energizing — this should make his day easier, not just list data
   if (todaySession) lines.push(`🏃 Today's run: ${todaySession.session} — ${describeSession(todaySession.session)}`);
   if (tomSession) lines.push(`👟 Tomorrow: ${tomSession.session}`);
   if (missedYesterday) lines.push(`⚠️ Yesterday's ${missedYesterday} isn't logged — did you do it?`);
+  lines.push(strengthMorning(todaySession?.session));
   lines.push(`✅ Open tasks: ${ctx.openTasks.length}`);
   if (missingHabits.length) lines.push(`🏃 Habit nudge: ${missingHabits.join(", ")}`);
   lines.push(`💸 Spent this month: ₹${spendTotal}`);
