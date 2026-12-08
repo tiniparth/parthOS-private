@@ -65,7 +65,7 @@ export async function buildBriefing(): Promise<string> {
   const goalLine = ctx.goals[0] ? `${ctx.goals[0].title}${ctx.goals[0].progress != null ? ` (${ctx.goals[0].progress}%)` : ""}` : "none";
 
   const data = `Date: ${ctx.today}
-Today's training (Ladakh HM): ${todaySession ? `${todaySession.week} ${todaySession.day} — ${todaySession.session} → ${describeSession(todaySession.session)}` : "(no session / rest)"}
+Today's training: ${todaySession ? `${todaySession.week} ${todaySession.day} — ${todaySession.session} → ${describeSession(todaySession.session)}` : "(no session / rest)"}
 Tomorrow's training: ${tomSession ? `${tomSession.day} — ${tomSession.session} → ${describeSession(tomSession.session)}` : "(no session / rest)"}
 Yesterday's session not logged (nudge if present): ${missedYesterday ? `${missedYesterday} on ${yISO}` : "n/a"}
 Today's calendar: ${scheduleLine}
