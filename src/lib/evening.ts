@@ -11,7 +11,7 @@ export async function buildEvening(): Promise<string | null> {
   const tomorrow = addDaysISO(ctx.today, 1);
   const lines: string[] = ["🌙 Evening check, Parth."];
 
-  lines.push(strengthEvening(ctx.habitLogs, ctx.today));
+  lines.push(...(await strengthEvening(ctx.habitLogs, ctx.today)));
 
   const run = runFor(tomorrow);
   if (run) lines.push(`🏃 Tomorrow is a run day: ${run}. Lay your kit out tonight.`);

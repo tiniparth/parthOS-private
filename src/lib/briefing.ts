@@ -6,6 +6,8 @@ import { todayISO } from "./time";
 import { googleConnected } from "./google";
 import { listUpcoming, type CalEvent } from "./calendar";
 import { strengthMorning } from "./strength";
+import { addDaysISO } from "./training";
+import { db } from "./supabase";
 
 /** Run days: 0 = Sunday, 2 = Tuesday, 4 = Thursday. */
 const RUN_DAYS: Record<number, string> = {
@@ -52,6 +54,8 @@ export async function buildBriefing(): Promise<string> {
   const run = runFor(today);
   if (run) lines.push(`🏃 Run day: ${run}.`);
 
-  lines.push(strengthMorning(run));
+  const yesterday = addDaysISO(today, -1);
+  const { data: habits } = await db().from("habit_logs").select("habit,done_on").gte("done_on", yesterday);
+  lines.push(...(await strengthMorning(habits ?? [], yesterday, run)));
   return lines.join("\n");
 }
